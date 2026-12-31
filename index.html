@@ -485,14 +485,15 @@ dir(){if(Math.random()<.4){const d=pickOf(['l','r']),k=pickOf(['hil','aut']);
 /* a car whose front is clear: bonnet and headlight on the right */
 const CAR='<path d="M2 14Q2 10 6 10H20L27 19H34Q38 19 38 24V30H2Z" fill="#2f7bff"/><path d="M6 13H11V19H6ZM14 13H19L23 19H14Z" fill="#d9f0ff"/><circle cx="36" cy="23" r="2.500" fill="#ffd23f"/><circle cx="10" cy="30" r="5" fill="#1d2b4f"/><circle cx="29" cy="30" r="5" fill="#1d2b4f"/>';
 /* memory: match a number to its quantity */
-let open=[],got=0,pairs=6;
-function deal(){const ns=some(S.trk&&S.lv<20?[1,2,3,4,5,6]:[1,2,3,4,5,6,7,8,9,10],pairs=S.trk?(S.lv<20?3:4):6);open=[];got=0;show('mem');
+/* turning over unknown cards is part of memory, so only more slips than a careful search needs count as hard */
+let open=[],got=0,pairs=6,slips=0;
+function deal(){const ns=some(S.trk&&S.lv<20?[1,2,3,4,5,6]:[1,2,3,4,5,6,7,8,9,10],pairs=S.trk?(S.lv<20?3:4):6);open=[];got=0;slips=0;show('mem');
   $('mcs').innerHTML=shuffle(ns.flatMap((n,i)=>[[n,`<span>${n}</span>`],[n,group(n,i%4,0,n>9?20:n>4?26:34,n>9?4:n===4?2:3)]])).map(([n,h])=>`<button class="mc" data-n="${n}" aria-label="קלף סגור">${h}</button>`).join('');speak('מוצאים זוגות: מספר, וציור עם אותה כמות')}
 $('mhear').onclick=()=>speak('מוצאים זוגות: מספר, וציור עם אותה כמות',true);
 $('mem').onclick=e=>{const b=e.target.closest('.mc');if(!b||b.classList.contains('up')||open.length>1)return;
   b.classList.add('up');b.setAttribute('aria-label',b.dataset.n);open.push(b);if(open.length<2){tone([523]);return}
   const [x,y]=open;if(x.dataset.n===y.dataset.n){x.classList.add('got');y.classList.add('got');open=[];got++;const last=got===pairs,p=S.trk?last?climbed():null:got/pairs;good(y,last?'מצאנו את כל הזוגות!':'זוג!',()=>p!=null&&place(p));if(last){speak('מצאנו את כל הזוגות!');timer=setTimeout(finish,2000)}else fbT=setTimeout(clearFb,1200)}
-  else{fb(false,'לא זוג. ננסה שוב');tone([330,277],.16);react('huh');timer=setTimeout(()=>{for(const c of open){c.classList.remove('up');c.setAttribute('aria-label','קלף סגור')}open=[]},1300)}};
+  else{if(S.trk&&++slips>pairs*2)S.trk.miss++;fb(false,'לא זוג. ננסה שוב');tone([330,277],.16);react('huh');timer=setTimeout(()=>{for(const c of open){c.classList.remove('up');c.setAttribute('aria-label','קלף סגור')}open=[]},1300)}};
 /* a row of numbers becomes number tiles, a sum stays a sum */
 const eq=(s,a)=>s.includes(',')?s.split(', ').map(v=>v==='?'?`<b class="${a==null?'gap':''}">${a??'?'}</b>`:`<b>${v}</b>`).join(''):a==null?s:s.replace('?',a);
 function ask(){clearFb();locked=false;misses=0;
