@@ -256,7 +256,7 @@ main{max-width:900px;padding:10px 16px 12px}
 #quiz{display:grid;grid-template:auto minmax(0,1fr)/1.2fr 1fr}#quiz .ask{min-height:0}.sheet,.quad .sheet{min-height:0;padding:8px 12px;gap:8px}.sheet .pc,.pc.sh{--z:min(26dvh,110px);font-size:24px}#eq{font-size:52px}#pic{--k:1.450}
 #map{gap:8px}#stops{max-width:620px;gap:14px 8px}.stp{width:64px}#stops{grid-template-columns:repeat(8,minmax(0,1fr))}#stops>svg{display:none}
 #stage[data-g=giv]{display:grid;grid-template:1fr auto/1fr 1fr;padding:10px}#stage .bsk{grid-row:1/3;width:100%;height:100%}.tray{width:100%}#stage .big{justify-self:center}.itm,.bsk .itm{width:min(18.500%,20dvh)}
-#quiz.bare #ans{grid-area:2/1/3/3;grid-template-columns:repeat(4,minmax(0,1fr))}.bare .sheet{display:none}
+#quiz.bare #ans{grid-area:2/1/3/3;grid-template-columns:repeat(4,minmax(0,1fr))}.bare .sheet{display:none}#quiz.bare:not(.quad) #ans.cards{grid-template-columns:repeat(3,minmax(0,1fr));align-content:center}.bare:not(.quad) .cards .ans{height:min(56dvh,220px)}.bare:not(.quad) .cards .ans svg{width:auto;height:32dvh}
 #ans,.quad #ans{grid-area:1/2/3/3;min-height:0;align-content:center;grid-template-columns:repeat(2,minmax(0,1fr))}#ans.cards:not(:has(.ans:nth-child(4))):has(.ans:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
 .bl{width:14%}#arc,#mem{flex-direction:row}:is(#arc,#mem) .ask{flex:0 0 170px;flex-direction:column;justify-content:center;text-align:center}:is(#arc,#mem) .ask h2{flex:none}#stage{min-height:0}
 #mcs{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px}.mc{font-size:40px}.mc .grp{zoom:.62}
