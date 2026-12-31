@@ -49,6 +49,7 @@ header{background:var(--sky);position:relative;overflow:hidden;flex:none}
 .round svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
 .round[aria-pressed=false] .x{display:none}.round[aria-pressed=true]{opacity:.8}
 #scene{display:none;width:100%;height:clamp(112px,19dvh,210px);overflow:visible}.tall #scene{display:block}
+[data-in]{display:none}[data-z=num] [data-in=num],[data-z=wri] [data-in=wri],[data-z=mat] [data-in=mat],[data-z=prep] [data-in=prep],[data-z=play] [data-in=play]{display:block}.mark{transform:translate(222px,53px)}.menu .mark{display:none}
 #trail{display:block;width:100%;height:74px;margin-top:-10px;overflow:visible}.tall #trail{display:none}
 .menu #trail{height:26px;margin-top:-4px}.menu #trail :is(#climb2,#flag2,#snail){display:none}
 .lip{fill:none;stroke:#fff;stroke-width:1.500;opacity:.35}
@@ -59,6 +60,10 @@ header{background:var(--sky);position:relative;overflow:hidden;flex:none}
 .win #flag{animation:wave .5s ease-in-out 7 alternate}
 @keyframes wave{to{transform:rotate(9deg) scale(1.250)}}
 main{flex:1;display:flex;flex-direction:column;width:100%;max-width:720px;margin:auto;padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+/* every screen settles in, answers arrive one after the other */
+main>section,main>form{animation:enter .3s cubic-bezier(.2,.8,.3,1)}@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+.deal{animation:deal .32s calc(var(--i)*55ms) cubic-bezier(.2,1.300,.5,1) backwards}@keyframes deal{from{opacity:0;transform:translateY(26px) scale(.9)}}
+.eyes{transform-box:fill-box;transform-origin:50% 60%;animation:blink 4.600s infinite}@keyframes blink{0%,95%,100%{transform:none}97.500%{transform:scaleY(.12)}}
 /* cards: one shape for everything that opens a game */
 .card{position:relative;background:var(--card);color:var(--ink);border-radius:24px;box-shadow:0 4px 0 var(--edge);font-weight:600;font-size:19px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px 6px}
 .card>i{width:68px;height:68px;border-radius:50%;background:var(--tint);color:var(--h);display:grid;place-items:center;flex:none;font:700 25px/1 Fredoka,Arial,sans-serif;direction:ltr}
@@ -109,7 +114,7 @@ main{flex:1;display:flex;flex-direction:column;width:100%;max-width:720px;margin
 #pic{direction:ltr;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;width:100%;animation:in .3s ease-out}
 @keyframes in{from{transform:scale(.86);opacity:0}}
 .grp{display:grid;grid-template-columns:repeat(var(--c,5),auto);gap:5px;padding:9px;border-radius:18px;background:var(--tint)}
-.grp svg{width:var(--g);height:var(--g);display:block}.grp .off{opacity:.35}
+.grp svg{width:calc(var(--g)*var(--k,1));height:calc(var(--g)*var(--k,1));display:block}.grp .off{opacity:.35}
 #hint{background:var(--tint);color:var(--ink);border-radius:16px;padding:0 18px;min-height:48px;font-weight:600}
 #msg{min-height:26px;font-size:19px;font-weight:600;color:var(--dim)}#msg:empty{display:none}
 .pc{text-align:center;font-size:30px;font-weight:600;line-height:1.1}
@@ -221,7 +226,7 @@ main{max-width:900px;padding:10px 16px 12px}
 .game #app{height:100dvh}.game main{min-height:0}.game :is(#quiz,#arc,#write,#mem){min-height:0}
 #start{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto minmax(112px,1fr) auto;gap:10px}#go{min-height:66px;padding:4px 14px}#go>svg{width:48px;height:48px}#toalb{min-height:50px}#start .card>i{width:56px;height:56px}#start .card,#start .wide{grid-column:span 1;font-size:18px}.wide>i{width:68px;height:68px}
 #prep.ten{grid-template-columns:repeat(4,minmax(0,1fr))}#prep:not(.ten){grid-template-columns:repeat(3,minmax(0,1fr))}#album{max-width:none;display:grid;grid-template:auto auto 1fr/1fr 1.300fr;gap:10px 14px}#page{grid-area:1/2/4/3;align-content:start;gap:8px}.stk{height:calc((100dvh - 98px)/3)}#tabs{grid-template-columns:repeat(3,1fr)}#ptl{align-self:center}
-#quiz{display:grid;grid-template:auto minmax(0,1fr)/1.2fr 1fr}#quiz .ask{min-height:0}.sheet,.quad .sheet{min-height:0;padding:8px 12px;gap:8px}.sheet .pc,.pc.sh{--z:min(26dvh,110px);font-size:24px}#eq{font-size:52px}
+#quiz{display:grid;grid-template:auto minmax(0,1fr)/1.2fr 1fr}#quiz .ask{min-height:0}.sheet,.quad .sheet{min-height:0;padding:8px 12px;gap:8px}.sheet .pc,.pc.sh{--z:min(26dvh,110px);font-size:24px}#eq{font-size:52px}#pic{--k:1.450}
 #quiz.bare #ans{grid-area:2/1/3/3;grid-template-columns:repeat(4,minmax(0,1fr))}.bare .sheet{display:none}
 #ans,.quad #ans{grid-area:1/2/3/3;min-height:0;align-content:center;grid-template-columns:repeat(2,minmax(0,1fr))}#ans.cards:not(:has(.ans:nth-child(4))):has(.ans:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
 .bl{width:14%}#arc,#mem{flex-direction:row}:is(#arc,#mem) .ask{flex:0 0 170px;flex-direction:column;justify-content:center;text-align:center}:is(#arc,#mem) .ask h2{flex:none}#stage{min-height:0}
@@ -253,13 +258,15 @@ main{max-width:900px;padding:10px 16px 12px}
       <path d="M26 0H-20C-31 0-33-10-30-19C-28-26-17-26-16-17C-15-10-12-9-4-9H8C16-9 20-3 26 0Z" fill="#f6cd95"/>
       <path d="M26 0H-20C-26 0-29-3-30-7C-10-1 10-4 20-3Z" fill="#dba566"/>
       <path d="M-28-22L-33-33M-20-23L-19-35" stroke="#f6cd95" stroke-width="3.500" stroke-linecap="round"/>
-      <circle cx="-33" cy="-36" r="5" fill="#fff"/><circle cx="-19" cy="-38" r="5" fill="#fff"/><circle cx="-34.500" cy="-36" r="2.600" fill="#1d2b4f"/><circle cx="-20.500" cy="-38" r="2.600" fill="#1d2b4f"/>
+      <g class="eyes"><circle cx="-33" cy="-36" r="5" fill="#fff"/><circle cx="-19" cy="-38" r="5" fill="#fff"/><circle cx="-34.500" cy="-36" r="2.600" fill="#1d2b4f"/><circle cx="-20.500" cy="-38" r="2.600" fill="#1d2b4f"/></g>
       <path d="M-29-13Q-25-8-21-12" fill="none" stroke="#1d2b4f" stroke-width="2" stroke-linecap="round"/><circle cx="-18" cy="-13" r="2.600" fill="#ff9c8c"/>
       <circle cx="4" cy="-21" r="18" fill="#ff6a55"/><path d="M-13-16A18 18 0 0 0 22-21A21 21 0 0 1-13-16Z" fill="#cf3f38"/>
       <path d="M4-21C8-25 11-18 5-15C-3-12-8-20-4-27C1-34 15-31 16-21" fill="none" stroke="#ffe0a3" stroke-width="3.500" stroke-linecap="round"/>
     </g></g>
   </svg>
   <svg id="trail" viewBox="0 0 400 74" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <path d="M-1000 90V44C-500 30-200 52-40 40C60 30 130 50 230 38C310 28 360 24 440 34C700 50 1100 34 1400 44V90Z" fill="var(--far)"/>
+    <g class="mark"><g data-in="num"><path d="M-3 0V-13H3V0Z" fill="#8a5a33"/><circle cy="-21" r="12" fill="#1fa97f"/><circle cx="-4" cy="-23" r="2.200" fill="#e5403a"/><circle cx="5" cy="-18" r="2.200" fill="#e5403a"/></g><g data-in="wri" transform="rotate(12)"><path d="M-5 0V-26H5V0Z" fill="#ffd23f"/><path d="M-5-26L0-36L5-26Z" fill="#ffe0b5"/><path d="M-1.800-32.500L0-36L1.800-32.500Z" fill="#1d2b4f"/></g><g data-in="mat"><rect x="-13" y="-14" width="14" height="14" rx="3" fill="#ffd23f"/><rect x="2" y="-14" width="14" height="14" rx="3" fill="#5aa9ff"/><rect x="-6" y="-28" width="14" height="14" rx="3" fill="#1fa97f"/></g><g data-in="prep"><path d="M-15 0V-15H15V0Z" fill="#ffe9c7"/><path d="M-18-14L0-28L18-14Z" fill="#ff6a55"/><path d="M-4 0V-9H4V0Z" fill="#55389f"/></g><g data-in="play"><path d="M0-16V0" stroke="#8a5a33" stroke-width="1.500"/><circle cy="-24" r="10" fill="#e5403a"/><path d="M-4-29Q-3-31-1-31.500" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/></g></g>
     <path d="M-1000 90V52C-400 54-40 50 40 36C80 29 120 32 170 42C230 54 300 62 400 62C800 62 1100 58 1400 60V90Z" fill="var(--hill)"/><path class="lip" d="M-1000 90V52C-400 54-40 50 40 36C80 29 120 32 170 42C230 54 300 62 400 62C800 62 1100 58 1400 60V90Z"/>
     <path id="climb2" d="M372 62C300 62 230 54 170 42C140 36 118 33 100 32" fill="none" stroke="#fff" stroke-width="3.500" stroke-dasharray=".1 9" stroke-linecap="round" transform="translate(0 8)" opacity=".8"/>
     <g id="flag2" transform="translate(14 -14) scale(.5)"><path d="M128 97V48" stroke="#a8703f" stroke-width="4.500" stroke-linecap="round"/><path d="M128 48C112 40 104 56 84 48V72C104 80 112 64 128 72Z" fill="#ff6a55"/><path d="M128 64C112 56 104 72 84 64V72C104 80 112 64 128 72Z" fill="#cf3f38"/></g>
@@ -396,19 +403,20 @@ const art=[
 '<path d="M28 20L38 10V30Z" fill="#c96a00"/><path d="M2 20Q15 3 31 20Q15 37 2 20Z" fill="#ff9e1b"/><path d="M15 12Q20 20 15 28" stroke="#fff" stroke-width="3" fill="none"/><circle cx="9" cy="18" r="2.4" fill="#1d2b4f"/>',
 '<circle cx="20" cy="20" r="17" fill="#2f7bff"/><path d="M6 11Q20 22 34 11M6 29Q20 18 34 29" stroke="#fff" stroke-width="4" fill="none"/>',
 '<g fill="#e26bb0"><circle cx="20" cy="9" r="7.5"/><circle cx="31" cy="17" r="7.5"/><circle cx="27" cy="30" r="7.5"/><circle cx="13" cy="30" r="7.5"/><circle cx="9" cy="17" r="7.5"/></g><circle cx="20" cy="20" r="7" fill="#ffc21a"/>'];
-const group=(n,k,off=0,z=34,c=5)=>n?`<div class="grp" style="--g:${z}px;--c:${Math.min(n,c)}">${Array.from({length:n},(_,i)=>`<svg viewBox="0 0 40 40" class="${i>=n-off?'off':''}">${art[k]}${i>=n-off?'<path d="M5 5L35 35" stroke="#1d2b4f" stroke-width="5"/>':''}</svg>`).join('')}</div>`:'';
+const group=(n,k,off=0,z=34,c=5)=>n?`<div class="grp" style="--g:${+z?z+"px":z};--c:${Math.min(n,c)}">${Array.from({length:n},(_,i)=>`<svg viewBox="0 0 40 40" class="${i>=n-off?'off':''}">${art[k]}${i>=n-off?'<path d="M5 5L35 35" stroke="#1d2b4f" stroke-width="5"/>':''}</svg>`).join('')}</div>`:'';
 
 const W=['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר','אחת עשרה','שתים עשרה','שלוש עשרה','ארבע עשרה','חמש עשרה','שש עשרה','שבע עשרה','שמונה עשרה','תשע עשרה','עשרים','עשרים ואחת'];
 const options=(a,max)=>{const s=new Set([a]);for(let i=0;s.size<4&&i<60;i++){const v=a+pickOf([-3,-2,-1,1,2,3]);if(v>=0&&v<=max+1)s.add(v)}return[...s].sort((x,y)=>x-y)};
+const ONE=n=>n>10?'min(10.5vw,5.4dvh,54px)':'min(13.2vw,7.6dvh,78px)',TWO='min(10.5vw,5.2dvh,56px)';
 const make={
 num(){const m=lv(),t=pickOf(['count','count','next','prev','mid','more','less']),k=R(0,3);
-  if(t==='count'){const n=R(m===20?6:1,m);return{key:'c'+n,q:'כמה יש כאן?',a:n,pic:group(n,k,0,n>10?34:46)}}
+  if(t==='count'){const n=R(m===20?6:1,m);return{key:'c'+n,q:'כמה יש כאן?',a:n,pic:group(n,k,0,ONE(n))}}
   if(t==='next'){const n=R(1,m-1);return{key:'n'+n,q:'איזה מספר בא אחרי?',eq:`${n}, ?`,say:`איזה מספר בא אחרי ${W[n]}?`,a:n+1}}
   if(t==='prev'){const n=R(2,m);return{key:'p'+n,q:'איזה מספר בא לפני?',eq:`?, ${n}`,say:`איזה מספר בא לפני ${W[n]}?`,a:n-1}}
   if(t==='mid'){const n=R(2,m-1);return{key:'m'+n,q:'איזה מספר חסר?',eq:`${n-1}, ?, ${n+1}`,say:`איזה מספר חסר בין ${W[n-1]} ל${W[n+1]}?`,a:n}}
   const x=R(1,m);let y=R(1,m-1);if(y>=x)y++;const big=t==='more';
-  return{key:t+x+'-'+y,q:big?'איזה מספר גדול יותר?':'איזה מספר קטן יותר?',say:`איזה מספר ${big?'גדול':'קטן'} יותר: ${W[x]} או ${W[y]}?`,a:big?Math.max(x,y):Math.min(x,y),opts:[x,y],pic:m<20?group(x,0,0,m===5?44:32)+group(y,2,0,m===5?44:32):''}},
-mat(){const m=lv(),k=R(0,3),z=m===5?44:32;
+  return{key:t+x+'-'+y,q:big?'איזה מספר גדול יותר?':'איזה מספר קטן יותר?',say:`איזה מספר ${big?'גדול':'קטן'} יותר: ${W[x]} או ${W[y]}?`,a:big?Math.max(x,y):Math.min(x,y),opts:[x,y],pic:m<20?group(x,0,0,TWO)+group(y,2,0,TWO):''}},
+mat(){const m=lv(),k=R(0,3),z=TWO;
   if(Math.random()<.55){const s=R(2,m),x=R(1,s-1),y=s-x;return{key:`${x}+${y}`,q:'כמה ביחד?',eq:`${x} + ${y} = ?`,say:`כמה זה ${W[x]} ועוד ${W[y]}?`,a:s,pic:group(x,k,0,z)+group(y,(k+1)%4,0,z)}}
   const x=R(2,m),y=R(1,x);return{key:`${x}-${y}`,q:'כמה נשאר?',eq:`${x} − ${y} = ?`,say:`כמה זה ${W[x]} פחות ${W[y]}?`,a:x-y,pic:group(x,k,y,z)}}
 };
@@ -523,7 +531,7 @@ function ask(){clearFb();locked=false;misses=0;
   const hide=S.act==='mat'&&lv()===20;
   $('pic').innerHTML=cur.pic||'';$('pic').hidden=!cur.pic||hide;$('pic').style.animation='none';void $('pic').offsetWidth;$('pic').style.animation='';$('hint').hidden=!hide;$('msg').textContent='';
   const o=cur.cards||(cur.opts||options(cur.a,lv())).map(v=>({v,h:v})),A=$('ans');$('quiz').classList.toggle('quad',!!cur.quad);$('quiz').classList.toggle('bare',!cur.pic&&!cur.eq);A.className=cur.cards?'cards':o.length===2?'two':o.length===3?'three':'';A.style.setProperty('--n',cur.quad?2:o.length);
-  A.innerHTML=o.map(c=>`<button class="ans" data-v="${c.v}"${c.t?` aria-label="${c.t}"`:''}>${c.h}</button>`).join('');
+  A.innerHTML=o.map((c,i)=>`<button class="ans deal" style="--i:${i}" data-v="${c.v}"${c.t?` aria-label="${c.t}"`:''}>${c.h}</button>`).join('');
   A.style.visibility=cur.later?'hidden':'';if(cur.later){const id=round,c=cur;timer=setTimeout(()=>{if(id!==round||c!==cur)return;A.style.visibility='';c.later()},5000)}
   speak(cur.say||cur.q)}
 /* games on the stage */
