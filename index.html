@@ -114,7 +114,7 @@ main>section,main>form{animation:enter .3s cubic-bezier(.2,.8,.3,1)}@keyframes e
 #pic{direction:ltr;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;width:100%;animation:in .3s ease-out}
 @keyframes in{from{transform:scale(.86);opacity:0}}
 .grp{display:grid;grid-template-columns:repeat(var(--c,5),auto);gap:5px;padding:9px;border-radius:18px;background:var(--tint)}
-.grp svg{width:calc(var(--g)*var(--k,1));height:calc(var(--g)*var(--k,1));display:block}.grp .off{opacity:.35}
+.grp svg{width:calc(var(--g)*var(--k,1));height:calc(var(--g)*var(--k,1));display:block}.grp .off{opacity:.35}.grp .slot{opacity:1}.que svg{flex:0 1 62px}.que svg:first-child{flex-basis:44px}
 #hint{background:var(--tint);color:var(--ink);border-radius:16px;padding:0 18px;min-height:48px;font-weight:600}
 #msg{min-height:26px;font-size:19px;font-weight:600;color:var(--dim)}#msg:empty{display:none}
 .pc{text-align:center;font-size:30px;font-weight:600;line-height:1.1}
@@ -227,7 +227,7 @@ main>section,main>form{animation:enter .3s cubic-bezier(.2,.8,.3,1)}@keyframes e
 #who label{font-size:32px;font-weight:600;line-height:1.1}
 #who input{font:600 26px Fredoka,Arial,sans-serif;height:64px;border-radius:20px;border:0;padding:0 18px;background:var(--card);color:var(--ink);width:100%}
 #set h3 small{font-weight:500}#who p,#vout,#copy{font-size:16px}#copy{text-align:center}#who p a{color:inherit}a.item{text-decoration:none}
-#set h3{font-size:18px;font-weight:600;margin:8px 0 -6px}#set .seg button{min-height:52px;font-size:22px}
+#set h3{font-size:18px;font-weight:600;margin:8px 0 -6px}#set .seg button{min-height:52px;font-size:22px}#lvl button{font-size:17px!important;line-height:1.1}#lvl [data-l='0']{flex:1.500}
 .item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px;padding:0 18px;border-radius:20px;background:var(--card);color:var(--ink);font-weight:600;text-align:start}
 .item span{color:var(--dim);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* paper confetti */
@@ -302,7 +302,7 @@ main{max-width:900px;padding:10px 16px 12px}
 </section>
 <section id="set" hidden>
   <h3 id="trk-l">שלב במסלול</h3><div class="seg" id="tlv" role="group" aria-labelledby="trk-l"><button data-t="1">1</button><button data-t="2">2</button><button data-t="3">3</button><button data-t="4">4</button><button data-t="5">5</button></div>
-  <h3 id="lvl-l">מספרים עד <small>(במשחקים הבודדים)</small></h3><div class="seg" id="lvl" role="group" aria-labelledby="lvl-l"><button data-l="5">5</button><button data-l="10">10</button><button data-l="20">20</button></div>
+  <h3 id="lvl-l">קושי במשחקים הבודדים</h3><div class="seg" id="lvl" role="group" aria-labelledby="lvl-l"><button data-l="0">מתאים לילד</button><button data-l="5">קל</button><button data-l="10">בינוני</button><button data-l="20">מאתגר</button></div>
   <button class="item" id="rename">שם<span id="nm"></span></button><button class="item" id="vtest">בדיקת קול<span>לשמוע דוגמה</span></button><p id="vout" aria-live="polite"></p>
   <a class="item" id="legal" href="legal.html">פרטיות וזכויות יוצרים<span>תנאי שימוש</span></a><p id="copy">© 2026 הגבעה. כל הזכויות שמורות.</p>
 </section>
@@ -337,9 +337,16 @@ const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pickOf=a=>a[R(0,a.length-1)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
 const DEFAULT_NAME='';
 const STEPS=8,KEY='geva-hill',names={trk:'המסלול שלי',num:'מספרים',wri:'כתיבה',mat:'חשבון',let1:'צליל פותח',rhy:'חרוזים',syl:'הברות',shp:'צורות',pat:'סדרות',odd:'יוצא דופן',dir:'ימין ושמאל',mem:'זיכרון',mis:'האות החסרה',shd:'צללים',clk:'שעון',maz:'מבוך',dot:'חיבור נקודות',bln:'בלונים',gon:'מה נעלם?',giv:'ממלאים סל',sim:'צבעים וצלילים'},MENU={prep:['let1','mis','rhy','syl','shp','shd','pat','odd','dir','clk','giv'],play:['maz','dot','bln','mem','gon','sim']},ARC=['maz','dot','bln','sim','giv'],menuOf=a=>Object.keys(MENU).find(m=>MENU[m].includes(a)),total=()=>Object.values(save.stars).reduce((s,n)=>s+(+n||0),0);
-const lv=()=>S.trk?S.lv:save.lvl;
+/* every skill has its own ladder. S.r is the rung of the task on screen, lv() the size of the numbers in it.
+   Five of the last six answers right at the first try: one rung up. Three of four wrong: one rung down. A quarter of the free questions go one rung back, as review */
+const RUNGS={num:5,mat:5,giv:3,shp:3,let1:3,pat:3,gon:3,bln:3,dot:3,maz:3,mem:3,wri:3,syl:2,dir:2,mis:2},maxR=a=>RUNGS[a]||1;
+const startR=a=>{const T=trkLv(),m=maxR(a);return m===5?T:Math.min(m,[,1,1,2,2,3][T])};
+const sk=a=>{const s=save.skill[a];return s&&s.l>=1?{l:Math.min(maxR(a),s.l),h:String(s.h||''),n:+s.n||0}:{l:startR(a),h:'',n:0}};
+const setRung=d=>{const a=S.act,m=maxR(a),l=sk(a).l;S.err=false;S.r=S.trk?Math.max(1,Math.min(m,l+d-2)):save.auto===false?{5:1,10:m===5?3:2,20:m}[save.lvl]||1:l>1&&Math.random()<.25?l-1:l;S.r=Math.min(m,S.r)};
+const mark=ok=>{const a=S.act,s=sk(a);s.n++;if((S.trk||save.auto!==false)&&(S.r>=s.l||!ok)){s.h=(s.h+(ok?1:0)).slice(-6);const c=x=>[...x].filter(v=>v==='1').length;if(s.h.length===6&&c(s.h)>4&&s.l<maxR(a)){s.l++;s.h=''}else if(s.h.length>3&&c(s.h.slice(-4))<2&&s.l>1){s.l--;s.h=''}}save.skill[a]=s;keep()};
+const lv=()=>(maxR(S.act)===5?[,5,10,10,20,20]:[,5,10,20])[S.r||1];
 const GROUPS=[['אותיות וצלילים',[0,4]],['צורות וחשיבה',[4,8]],['כמויות, כיוונים ושעון',[8]]];
-let save={stars:{num:0,wri:0,mat:0},lvl:10,mute:false,name:null,got:null,loose:[],hue:{},shine:{},meter:0,worn:null};
+let save={stars:{num:0,wri:0,mat:0},lvl:10,mute:false,name:null,got:null,loose:[],hue:{},shine:{},meter:0,worn:null,skill:{},auto:true};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o)save={...save,...o,stars:{...save.stars,...o.stars}}}catch{}
 if(save.name==null&&DEFAULT_NAME)save.name=DEFAULT_NAME;
 const title=()=>save.name?`הגבעה של ${save.name}`:'הגבעה',bravo=()=>save.name?`כל הכבוד, ${save.name}!`:'כל הכבוד!';
@@ -386,14 +393,14 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const fly=(el,then)=>{const a=el.getBoundingClientRect(),b=$('snail').getBoundingClientRect(),go=()=>{then();react('hop')};if(calm.matches||!b.width)return go();
   const id=round,x=a.left+a.width/2,y=a.top+Math.min(a.height/2,200),dx=b.left+b.width/2-x,dy=b.top+b.height/2-y,s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','fly');s.style.cssText=`left:${x}px;top:${y}px`;s.innerHTML='<path d="M12 1.5L15.2 8.4L22.7 9.3L17.1 14.4L18.6 21.8L12 18.1L5.4 21.8L6.9 14.4L1.3 9.3L8.8 8.4Z"/>';document.body.append(s);
   s.animate([{transform:'scale(0)'},{transform:'scale(1.7) rotate(40deg)',offset:.35},{transform:`translate(${dx}px,${dy}px) scale(.5) rotate(320deg)`}],{duration:750,easing:'cubic-bezier(.4,0,.3,1)'}).onfinish=()=>{s.remove();if(id===round)go()}};
-const good=(el,t,step)=>{const p=el.getBoundingClientRect(),hot=streak>1&&streak%3===2;streak++;burst(p.left+p.width/2,p.top+Math.min(p.height/2,260),hot?34:18,hot?1.5:1);fb(true,hot?`${streak} ברצף! ${t}`:t);buzz(35);tone(hot?[523,659,784,1047]:[659,880]);fly(el,step||(()=>{}))};
-const bad=(t,say=t)=>{streak=0;if(S.trk)S.trk.miss++;fb(false,t);buzz([18,70,18]);tone([330,277],.16);react('huh');if(say)speak(say)};
+const good=(el,t,step)=>{if(S.act!=='mem'){mark(!S.err);S.err=false}const p=el.getBoundingClientRect(),hot=streak>1&&streak%3===2;streak++;burst(p.left+p.width/2,p.top+Math.min(p.height/2,260),hot?34:18,hot?1.5:1);fb(true,hot?`${streak} ברצף! ${t}`:t);buzz(35);tone(hot?[523,659,784,1047]:[659,880]);fly(el,step||(()=>{}))};
+const bad=(t,say=t)=>{streak=0;S.err=true;if(S.trk)S.trk.miss++;fb(false,t);buzz([18,70,18]);tone([330,277],.16);react('huh');if(say)speak(say)};
 const show=v=>{S.view=v;clearFb();document.body.classList.toggle('trk',!!S.trk);for(const k of['start','map','set','prep','mem','arc','album','who','quiz','write','end'])$(k).hidden=k!==v;
   const tall=TALL.includes(v),menu=['prep','album','set'].includes(v),C=document.body.classList;C.toggle('tall',tall);C.toggle('menu',menu);C.toggle('game',!tall&&!menu);C.toggle('win',v==='end');document.body.dataset.z=['start','who','album','set'].includes(v)||S.trk&&['end','map'].includes(v)?'home':v==='prep'?S.menu||'prep':menuOf(S.act)||S.act;
   $('home').hidden=v==='start'||v==='who'&&save.name==null;$('gear').hidden=v!=='start';$('mute').hidden=tall&&v!=='end'&&v!=='map'||menu&&v!=='set';
   $('ttl').textContent=v==='start'||v==='who'?title():v==='prep'?(S.menu==='play'?'זמן משחק':'הכנה לכיתה א׳'):v==='album'?'אלבום המדבקות':v==='set'?'הגדרות להורים':S.trk?v==='end'||v==='map'?names.trk:`משימה ${S.trk.i+1} מתוך ${LAPS}`:names[S.act];place(at);
   if(v==='start'){place(.12);const run=save.run;$('gos').textContent=run?`שלב ${trkLv()} · ממשיכים ממשימה ${run.i+1}`:`שלב ${trkLv()} · ${LAPS} משימות`;$('god').innerHTML=Array.from({length:LAPS},(_,i)=>`<i class="${run&&i<run.i?'on':''}"></i>`).join('');$('albm').innerHTML=meter(save.meter);$('toalb').classList.toggle('new',save.loose.length>0);$('albn').textContent=save.loose.length?'מדבקה מחכה!':`אלבום ${save.got.length}/${ALL.length}`;all('#start .card').forEach(b=>{const n=b.dataset.a?+save.stars[b.dataset.a]||0:MENU[b.dataset.m].reduce((s,k)=>s+(+save.stars[k]||0),0);b.querySelector('.st').innerHTML=n?star(n):''})}
-  if(v==='set'){all('#tlv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===trkLv()));$('vout').textContent='';$('nm').textContent=save.name||'בלי שם';all('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===save.lvl))}
+  if(v==='set'){all('#tlv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===trkLv()));$('vout').textContent='';$('nm').textContent=save.name||'בלי שם';all('#lvl button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===(save.auto!==false?0:save.lvl)))}
   if(v==='prep'){place(.3);$('prep').className=(S.menu||'prep')==='prep'?'ten':'';const tile=k=>`<button class="card" data-a="${k}"><i>${icon[k]}</i><span>${names[k]}</span>${save.stars[k]?`<em class="st">${star(save.stars[k])}</em>`:''}</button>`;$('prep').innerHTML=S.menu==='play'?MENU.play.map(tile).join(''):GROUPS.map(([h,n],i)=>`<h3>${h}</h3>`+MENU.prep.slice(...n).map(tile).join('')).join('')}
   scrollTo(0,0)};
 const stop=()=>{round++;$('stage').innerHTML='';$('stage').onclick=null;clearTimeout(timer);cancelAnimationFrame(raf);hush()};
@@ -401,9 +408,9 @@ const goHome=()=>{stop();if(S.trk){S.trk=null;S.act=null;return show('start')}co
 /* the track: LAPS mixed tasks. Each has a difficulty 1 to 3 that rises along the way and from stage to stage; two hard tasks in a row ease the next one */
 const LAPS=8,RAMP=['11111222','11122222','11222233','12223333','22333333'],POOL=[,['num','giv','wri','bln','maz','gon','shp','shd','odd','pat'],['num','mat','giv','wri','bln','maz','dot','gon','mem','let1','syl','dir','pat','odd'],['num','mat','wri','dot','maz','mem','sim','rhy','mis','clk','let1']];
 const trkLv=()=>save.trk||{5:1,10:2,20:3}[save.lvl]||1;
-const plan=T=>{const p=[];for(const c of RAMP[T-1]){const w=a=>menuOf(a)||a,ok=POOL[c].filter(a=>!p.slice(-2).some(x=>w(x[0])===w(a))&&p.filter(x=>x[0]===a).length<(menuOf(a)?1:2)),z=pickOf([...new Set(ok.map(w))]);p.push([pickOf(ok.filter(a=>w(a)===z)),+c])}return p};
-const station=()=>{stop();const T=S.trk,[a,d]=T.plan[T.i],e=T.hard>1&&d>1?d-1:d;T.miss=0;S.act=a;S.step=0;S.lv=[,5,10,20][POOL[e].includes(a)?e:d];$('stage').dataset.g=a;place(T.i/LAPS);
-  if(a==='mem')deal();else if(ARC.includes(a)){show('arc');arc[a]()}else if(a==='wri'){const c=pickOf(S.lv===5?sets.dig:S.lv===10?[...'אבדהוזחיכלנרת']:sets.let);S.set=S.lv===5?'dig':'let';S.done=[];show('write');draw(c)}else{show('quiz');ask()}};
+const plan=T=>{const p=[];for(const c of RAMP[T-1]){const w=a=>menuOf(a)||a,ok=POOL[c].filter(a=>!p.slice(-2).some(x=>w(x[0])===w(a))&&p.filter(x=>x[0]===a).length<(menuOf(a)?1:2)),z=pickOf([...new Set(ok.map(w))]);const same=ok.filter(a=>w(a)===z),need=a=>sk(a).l/maxR(a)+Math.min(sk(a).n,12)/24,x=pickOf(same),y=pickOf(same);p.push([need(y)<need(x)?y:x,+c])}return p};
+const station=()=>{stop();const T=S.trk,[a,d]=T.plan[T.i],e=T.hard>1&&d>1?d-1:d;T.miss=0;S.act=a;S.step=0;setRung(e);$('stage').dataset.g=a;place(T.i/LAPS);
+  if(a==='mem')deal();else if(ARC.includes(a)){show('arc');arc[a]()}else if(a==='wri'){const c=pickOf(S.r===1?[...sets.nam,...sets.nam,...sets.dig]:S.r===2?[...'אבדהוזחיכלנרת']:sets.let);S.set=/\d/.test(c)?'dig':'let';S.done=[];show('write');draw(c)}else{show('quiz');ask()}};
 const track=()=>{const o=save.run,ok=o&&Array.isArray(o.plan)&&o.plan.length===LAPS&&o.i<LAPS&&o.plan.every(x=>names[x[0]]);S.trk=ok?{hard:0,miss:0,clean:o.clean||0,i:o.i,plan:o.plan}:{i:0,clean:0,hard:0,miss:0,plan:plan(trkLv())};streak=0;openMap()};
 /* before the first task and at the half-way rest the child sees the whole way */
 const openMap=()=>{stop();const T=S.trk;S.act=null;show('map');place(T.i/LAPS);const h=T.i===LAPS/2,w=names[T.plan[T.i][0]],m=h?'חצי דרך! נחים רגע וממשיכים':T.i?'ממשיכים מאיפה שעצרנו':'זה המסלול של היום';$('mapt').textContent=m;$('stops').innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M88 22H12C-3 22-3 78 12 78H88"/></svg>'+T.plan.map(([a],i)=>`<div class="stp ${i<T.i?'done':i===T.i?'now':''}" data-z="${menuOf(a)||a}" role="img" aria-label="${names[a]}">${icon[a]}</div>`).join('');speak(`${m}. עכשיו: ${w}`)};
@@ -416,7 +423,7 @@ const finish=won=>{if(S.trk&&!won)return nextStation();const old=save.meter,n=wo
   $('gift').innerHTML=`<button aria-label="לפתוח את המתנה"><svg viewBox="0 0 40 40" aria-hidden="true">${GIFT}</svg></button>`;$('wow').textContent='יש מתנה! לוחצים לפתוח';$('more').className='big alt';speak(`${w} ${bravo()} יש לך מתנה! לוחצים עליה לפתוח`);
   const id=round;$('gift').firstChild.onclick=e=>{const b=e.currentTarget;if(b.classList.contains('open'))return;b.classList.add('open');buzz([20,40,60]);tone([392,523,659,784,1047],.09);burst(innerWidth/2,innerHeight*.45,40,1.8);
     timer=setTimeout(()=>{if(id!==round)return;$('gift').innerHTML=RAY+svg(PIC[k.k][1]).replace('<svg','<svg class="got"'+` style="background:${paper(k.k)}"`);const m=k.again?`מדבקת ${save.shine[k.k]>1?'זהב':'קשת'}: ${PIC[k.k][0]}!`:`מדבקה חדשה: ${PIC[k.k][0]}!`;$('wow').textContent=m;speak(`${m} עכשיו מדביקים אותה באלבום`);$('paste').hidden=false;$('back').hidden=true;$('more').className='big alt'},420)}};
-const begin=a=>{if(a==='trk')return track();stop();S.trk=null;streak=0;$('stage').dataset.g=a;S.act=a;S.step=0;recent=[];place(0);if(a==='mem')deal();else if(ARC.includes(a)){show('arc');arc[a]()}else if(a==='wri'){openSet(S.set)}else{show('quiz');ask()}};
+const begin=a=>{if(a==='trk')return track();stop();S.trk=null;streak=0;$('stage').dataset.g=a;S.act=a;S.step=0;recent=[];setRung(2);place(0);if(a==='mem')deal();else if(ARC.includes(a)){show('arc');arc[a]()}else if(a==='wri'){openSet(S.set)}else{show('quiz');ask()}};
 
 /* pictures to count */
 const art=[
@@ -426,20 +433,26 @@ const art=[
 '<g fill="#e26bb0"><circle cx="20" cy="9" r="7.5"/><circle cx="31" cy="17" r="7.5"/><circle cx="27" cy="30" r="7.5"/><circle cx="13" cy="30" r="7.5"/><circle cx="9" cy="17" r="7.5"/></g><circle cx="20" cy="20" r="7" fill="#ffc21a"/>'];
 const group=(n,k,off=0,z=34,c=5)=>n?`<div class="grp" style="--g:${+z?z+"px":z};--c:${Math.min(n,c)}">${Array.from({length:n},(_,i)=>`<svg viewBox="0 0 40 40" class="${i>=n-off?'off':''}">${art[k]}${i>=n-off?'<path d="M5 5L35 35" stroke="#1d2b4f" stroke-width="5"/>':''}</svg>`).join('')}</div>`:'';
 
+const slots=(x,y,k,z)=>`<div class="grp" style="--g:${z};--c:5">${`<svg viewBox="0 0 40 40">${art[k]}</svg>`.repeat(x)}${'<svg viewBox="0 0 40 40" class="slot off"><circle cx="20" cy="20" r="15" fill="none" stroke="#5a607a" stroke-width="2.500" stroke-dasharray="5 5"/></svg>'.repeat(y)}</div>`;
 const W=['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר','אחת עשרה','שתים עשרה','שלוש עשרה','ארבע עשרה','חמש עשרה','שש עשרה','שבע עשרה','שמונה עשרה','תשע עשרה','עשרים','עשרים ואחת'];
 const options=(a,max)=>{const s=new Set([a]);for(let i=0;s.size<4&&i<60;i++){const v=a+pickOf([-3,-2,-1,1,2,3]);if(v>=0&&v<=max+1)s.add(v)}return[...s].sort((x,y)=>x-y)};
 const ONE=n=>n<4?'min(23vw,12dvh,130px)':n>10?'min(10.5vw,5.4dvh,54px)':'min(13.2vw,7.6dvh,78px)',TWO='min(10.5vw,5.2dvh,56px)';
+const ORD=['ראשון','שני','שלישי','רביעי','חמישי'];
 const make={
-num(){const m=lv(),t=pickOf(['count','count','next','prev','mid','more','less']),k=R(0,3);
-  if(t==='count'){const n=R(m===20?6:1,m);return{key:'c'+n,q:'כמה יש כאן?',a:n,pic:group(n,k,0,ONE(n)),say:'כמה יש כאן? אפשר לגעת בכל אחד ולספור',aid:countAll}}
+num(){const r=S.r,m=lv(),t=pickOf([,['count','count','count','more'],['count','count','next','more','less'],['count','next','prev','mid','more','less','ord'],['count','next','prev','back','ord'],['prev','mid','back','more','less','next']][r]),k=R(0,3);
+  if(t==='ord'){const o=some(keys.filter(k=>['animal','ride'].includes(V[k][3])).concat('per','bal'),5),i=R(1,4);return{key:'o'+i,q:`מי ה${ORD[i]} בתור?`,say:`מי ה${ORD[i]} בתור? הראשון עומד ליד הדגל`,pic:`<div class="line que"><svg viewBox="0 0 40 40">${X.dgl[1]}</svg>${o.map(k=>svg(V[k][4])).join('')}</div>`,a:o[i],cards:shuffle([o[i],...some(o.filter((_,j)=>j!==i),2)]).map(card),aid(){$('pic').querySelectorAll('svg').forEach((s,j)=>j&&badge(s,j));return'סופרים מהדגל: ראשון, שני, שלישי'}}}
+  if(t==='back'){const n=R(m===20?8:3,m);return{key:'b'+n,q:'סופרים אחורה. מה בא עכשיו?',eq:`${n}, ${n-1}, ?`,say:`סופרים אחורה: ${W[n]}, ${W[n-1]}. מה בא עכשיו?`,a:n-2,aid:()=>numLine(n-2)}}
+  if(t==='count'){const n=R([,1,3,6,10][r]||6,r===4?20:m);return{key:'c'+n,q:'כמה יש כאן?',a:n,pic:group(n,k,0,ONE(n)),say:'כמה יש כאן? אפשר לגעת בכל אחד ולספור',aid:countAll}}
   if(t==='next'){const n=R(1,m-1);return{key:'n'+n,q:'איזה מספר בא אחרי?',eq:`${n}, ?`,say:`איזה מספר בא אחרי ${W[n]}?`,a:n+1,aid:()=>numLine(n+1)}}
   if(t==='prev'){const n=R(2,m);return{key:'p'+n,q:'איזה מספר בא לפני?',eq:`?, ${n}`,say:`איזה מספר בא לפני ${W[n]}?`,a:n-1,aid:()=>numLine(n-1)}}
   if(t==='mid'){const n=R(2,m-1);return{key:'m'+n,q:'איזה מספר חסר?',eq:`${n-1}, ?, ${n+1}`,say:`איזה מספר חסר בין ${W[n-1]} ל${W[n+1]}?`,a:n,aid:()=>numLine(n)}}
   const x=R(1,m);let y=R(1,m-1);if(y>=x)y++;const big=t==='more';
   return{key:t+x+'-'+y,q:big?'איזה מספר גדול יותר?':'איזה מספר קטן יותר?',say:`איזה מספר ${big?'גדול':'קטן'} יותר: ${W[x]} או ${W[y]}?`,a:big?Math.max(x,y):Math.min(x,y),opts:[x,y],pic:m<20?group(x,0,0,TWO)+group(y,2,0,TWO):''}},
-mat(){const m=lv(),k=R(0,3),z=TWO;
-  if(Math.random()<.55){const s=R(2,m),x=R(1,s-1),y=s-x;return{key:`${x}+${y}`,q:'כמה ביחד?',eq:`${x} + ${y} = ?`,say:`כמה זה ${W[x]} ועוד ${W[y]}?`,a:s,aid:countAll,pic:group(x,k,0,z)+group(y,(k+1)%4,0,z)}}
-  const x=R(2,m),y=R(1,x);return{key:`${x}-${y}`,q:'כמה נשאר?',eq:`${x} − ${y} = ?`,say:`כמה זה ${W[x]} פחות ${W[y]}?`,a:x-y,aid:countAll,pic:group(x,k,y,z)}}
+mat(){const r=S.r,m=[,5,10,10,10,20][r],k=R(0,3),z=TWO;
+  /* what is missing: splitting a quantity, before harder sums */
+  if(r===4||r===5&&Math.random()<.25){const s=R(4,10),x=R(1,s-1),y=s-x;return{key:`${x}?${s}`,q:'כמה חסר?',eq:`${x} + ? = ${s}`,say:`יש ${W[x]}. כמה חסר כדי שיהיו ${W[s]}?`,a:y,max:10,open:true,pic:slots(x,y,k,z),aid(){let i=0;$('pic').querySelectorAll('.slot').forEach(s=>badge(s,++i));return'סופרים את המקומות הריקים'}}}
+  if(r===1||Math.random()<[,1,.6,.45,.5,.5][r]){const s=R([,2,4,5,6,11][r],m),x=R(1,s-1),y=s-x;return{key:`${x}+${y}`,q:'כמה ביחד?',eq:`${x} + ${y} = ?`,say:`כמה זה ${W[x]} ועוד ${W[y]}?`,a:s,aid:countAll,pic:group(x,k,0,z)+group(y,(k+1)%4,0,z)}}
+  const x=R(r===2?2:r===5?8:3,r===2?6:m),y=R(1,Math.min(x,r===5?6:x));return{key:`${x}-${y}`,q:'כמה נשאר?',eq:`${x} − ${y} = ?`,say:`כמה זה ${W[x]} פחות ${W[y]}?`,a:x-y,aid:countAll,pic:group(x,k,y,z)}}
 };
 /* first-grade readiness: word, first letter, syllables (null where the split is debatable), group, drawing */
 const V={
@@ -505,28 +518,33 @@ const arrow=d=>svg(`<path d="${d==='l'?'M36 20H8M18 8L6 20L18 32':'M4 20H32M22 8
 const face=n=>`<circle cx="50" cy="50" r="46" fill="#fff" stroke="#2f7bff" stroke-width="6"/>${Array.from({length:12},(_,i)=>`<text x="${50+36*Math.sin((i+1)*Math.PI/6)}" y="${50-36*Math.cos((i+1)*Math.PI/6)}" font-size="11" font-weight="700" fill="#1d2b4f" text-anchor="middle" dominant-baseline="central">${i+1}</text>`).join('')}<path d="M50 50V22" stroke="#1d2b4f" stroke-width="3.500" stroke-linecap="round"/><path d="M50 50V33" stroke="#d83a33" stroke-width="6" stroke-linecap="round" transform="rotate(${n*30} 50 50)"/><circle cx="50" cy="50" r="4" fill="#1d2b4f"/>`;
 const icon={num:'123',wri:'אב',mat:'2+1',giv:svg('<path d="M9 18Q9 4 20 4Q31 4 31 18" fill="none" stroke="#8a5a33" stroke-width="3.500"/><path d="M4 18H36L31 36H9Z" fill="#d99a4e"/><path d="M6 24H34M7.500 30H32.500" stroke="#a8703f" stroke-width="2"/><circle cx="15" cy="15" r="5" fill="#e5403a"/><circle cx="25" cy="15" r="5" fill="#1fa97f"/>'),mis:'<b>ב_</b>',shd:svg(V.par[4]).replace('<svg','<svg style="filter:brightness(0);opacity:.7"'),clk:`<svg viewBox="0 0 100 100" aria-hidden="true">${face(3)}</svg>`,maz:svg('<path d="M4 4H36V36H12M4 12V36M12 12H28V28H12V20H20" fill="none" stroke="#0f7d63" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="0"/>'),dot:svg('<path d="M20 5L33 33L5 16H35L7 33Z" fill="none" stroke="#5aa9ff" stroke-width="2.500"/><g fill="#d83a33"><circle cx="20" cy="5" r="4"/><circle cx="33" cy="33" r="4"/><circle cx="5" cy="16" r="4"/><circle cx="35" cy="16" r="4"/><circle cx="7" cy="33" r="4"/></g>'),bln:svg(V.bal[4]),gon:svg('<path d="M2 20Q20 2 38 20Q20 38 2 20Z" fill="#fff" stroke="#1d2b4f" stroke-width="2.500"/><circle cx="20" cy="20" r="7" fill="#2f7bff"/><circle cx="20" cy="20" r="3" fill="#1d2b4f"/>'),sim:svg('<path d="M3 3H19V19H3Z" fill="#e5403a"/><path d="M21 3H37V19H21Z" fill="#2f7bff"/><path d="M3 21H19V37H3Z" fill="#ffb800"/><path d="M21 21H37V37H21Z" fill="#1fa97f"/>'),let1:'<b>א</b>',rhy:svg(V.ner[4]),syl:svg('<ellipse cx="20" cy="13" rx="16" ry="7" fill="#ffe0a3"/><path d="M4 13V29Q20 41 36 29V13Q20 27 4 13Z" fill="#d83a33"/><path d="M30 1L20 13M8 2L16 13" stroke="#8a5a33" stroke-width="3" stroke-linecap="round"/>'),shp:shape('tri',COL[1]),pat:svg('<circle cx="7" cy="20" r="6" fill="#e5403a"/><path d="M15 14H26V25H15Z" fill="#2f7bff"/><circle cx="34" cy="20" r="6" fill="#e5403a"/>'),odd:svg('<g fill="#ffb800"><circle cx="10" cy="10" r="8"/><circle cx="30" cy="10" r="8"/><circle cx="10" cy="30" r="8"/></g><path d="M23 23H37V37H23Z" fill="#8e5bd6"/>'),dir:svg('<path d="M34 20H6M14 11L5 20L14 29M26 11L35 20L26 29" fill="none" stroke="#d83a33" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'),mem:svg('<rect x="4" y="6" width="19" height="27" rx="4" fill="#ffb800"/><rect x="16" y="9" width="19" height="27" rx="4" fill="#2f7bff"/>')};
 Object.assign(make,{
-mis(){const k=pickOf(keys),w=[...V[k][0]],i=pickOf(w.map((c,i)=>i).filter(i=>!'ךםןףץ'.includes(w[i]))),l=w[i],bad=alike.filter(s=>s.includes(l)).join('')+l;
+mis(){const k=pickOf(keys),w=[...V[k][0]],i=S.r===1?0:pickOf(w.map((c,i)=>i).filter(i=>!'ךםןףץ'.includes(w[i]))),l=w[i],bad=alike.filter(s=>s.includes(l)).join('')+l;
   return{key:k+i,q:'איזו אות חסרה?',say:`${V[k][0]}. איזו אות חסרה במילה ${V[k][0]}?`,pic:`<div class="pc">${svg(V[k][4])}<div class="ltr">${w.map((c,j)=>j===i?'<u>?</u>':`<span>${c}</span>`).join('')}</div></div>`,a:l,opts:shuffle([l,...some([...'אבגדהוזחטילמנספקרשת'].filter(c=>!bad.includes(c)),3)]),show:V[k][0],done:V[k][0]}},
 shd(){const o=some(keys.filter(k=>k!=='lua'),4),k=pickOf(o);return{key:k,q:'של מי הצל?',pic:`<div class="pc sh">${svg(V[k][4])}</div>`,a:k,cards:o.map(card),quad:true,done:V[k][0]}},
 clk(){const n=R(1,12),o=new Set([n]);while(o.size<4)o.add(R(1,12));return{key:'k'+n,q:'מה השעה?',say:'מה השעה? מסתכלים על המחוג האדום הקצר',pic:`<div class="pc" style="--z:clamp(150px,29dvh,250px)"><svg viewBox="0 0 100 100" role="img" aria-label="שעון">${face(n)}</svg></div>`,a:n,opts:[...o].sort((a,b)=>a-b),done:`השעה ${W[n]}`}},
 gon(){const o=some(keys,lv()===5?3:lv()===10?4:5),k=pickOf(o),row=x=>`<div class="line lg">${o.map(c=>c===x?'<b style="font-size:36px">?</b>':svg(V[c][4])).join('')}</div>`;
   return{key:k,q:'מסתכלים טוב…',say:'מסתכלים טוב על התמונות. עוד רגע אחת מהן תיעלם',pic:row()+'<i class="tm"></i>',a:k,cards:shuffle([k,...some(keys.filter(c=>!o.includes(c)),2)]).map(card),done:V[k][0],later(){$('q').textContent=cur.q=cur.say='מה נעלם?';$('pic').innerHTML=row(k);speak('מה נעלם?')}}},
-let1(){const k=pickOf(keys),[w,l]=V[k],bad=alike.filter(s=>s.includes(l)).join('')+l;
+let1(){const snd=k=>({ק:'כ',ט:'ת',ש:'ס'}[PIC[k][0][0]]||PIC[k][0][0]);
+  if(S.r===1){const P=Object.keys(PIC).filter(k=>!'אעה'.includes(PIC[k][0][0])&&k!=='n_bag'),x=pickOf(P.filter(k=>P.some(j=>j!==k&&PIC[j][0][0]===PIC[k][0][0]))),y=pickOf(P.filter(k=>k!==x&&PIC[k][0][0]===PIC[x][0][0])),o=[y];while(o.length<3){const k=pickOf(P);if([x,...o].every(j=>snd(j)!==snd(k)))o.push(k)}shuffle(o);const nm=k=>PIC[k][0],l=LN[nm(x)[0]];
+    return{key:x,q:`מה מתחיל כמו ${nm(x)}?`,say:`מה מתחיל באותו צליל כמו ${nm(x)}? ${nm(o[0])}, ${nm(o[1])}, או ${nm(o[2])}?`,pic:`<div class="pc">${svg(PIC[x][1])}${nm(x)}</div>`,a:y,cards:o.map(rcard),show:`${nm(x)} · ${nm(y)}`,done:`${nm(x)}, ${nm(y)}. אותו צליל!`,aid:()=>`מקשיבים להתחלה. ${nm(x)}, ${nm(x)}. ${nm(y)}, ${nm(y)}`}}
+  if(S.r===3&&Math.random()<.65){const k=pickOf(['dag','kad','per','she','ner','har','bay','zay','par','rak','lua','tap']),w=V[k][0],l=w.at(-1),b=alike.filter(s=>s.includes(l)).join('')+l;
+    return{key:'z'+k,q:'באיזו אות נגמרת המילה?',say:`${w}. באיזו אות נגמרת המילה ${w}?`,pic:pc(k),a:l,opts:shuffle([l,...some([...'אבגדהזחטילמנספקרשת'].filter(c=>!b.includes(c)),3)]),done:`המילה ${w} נגמרת באות ${LN[l]}`,aid:()=>`מקשיבים לסוף המילה. ${w}. ${w}`}}
+  const k=pickOf(keys),[w,l]=V[k],bad=alike.filter(s=>s.includes(l)).join('')+l;
   const o=shuffle([l,...some([...'אבגדהזחטילמנספקרשת'].filter(c=>!bad.includes(c)),3)]);
   return{key:k,q:'באיזו אות מתחילה המילה?',say:`${w}. באיזו אות מתחילה המילה ${w}?`,pic:pc(k),a:l,opts:o,done:`${w} מתחיל באות ${LN[l]}`.replace(/^(גלידה|סירה|מטרייה|רכבת|שמש) מתחיל/,'$1 מתחילה')}},
 rhy(){const f=pickOf(RH),[x,y]=shuffle(f.slice(1)),nm=k=>PIC[k][0];
   /* wrong answers never share the family's sound or even its last letter */
   const pool=RH.filter(g=>g[0]!==f[0]).flatMap(g=>g.slice(1)).filter(k=>last(k)!==last(x)),o=[y];while(o.length<3){const k=pickOf(pool);if(!o.includes(k)&&last(k)!==last(o.at(-1)))o.push(k)}shuffle(o);
   return{key:f[1],q:`מה מתחרז עם ${nm(x)}?`,say:`מה מתחרז עם ${nm(x)}? ${nm(o[0])}, ${nm(o[1])}, או ${nm(o[2])}?`,pic:`<div class="pc">${svg(PIC[x][1])}${nm(x)}</div>`,a:y,cards:o.map(rcard),show:`${nm(x)} · ${nm(y)}`,done:`${nm(x)}, ${nm(y)}. זה מתחרז!`}},
-syl(){const k=pickOf(keys.filter(k=>V[k][2])),s=V[k][2];return{key:k,q:'כמה הברות יש במילה?',say:`${V[k][0]}. כמה הברות יש במילה ${V[k][0]}? אפשר למחוא כף על כל הברה`,pic:pc(k),a:s.length,opts:[1,2,3],show:s.join(' · '),aid(){$('pic').firstChild.insertAdjacentHTML('beforeend',`<div class="split">${s.map(x=>`<b>${x}</b>`).join('')}</div>`);return`מפרקים לאט: ${s.join(', ')}`}}},
-shp(){const ks=Object.keys(SH);if(Math.random()<.35){const k=pickOf(ks.slice(1)),t=SH[k][0];return{key:'n'+k,q:`כמה פינות יש ל${t}?`,pic:`<div class="pc">${shape(k,pickOf(COL))}</div>`,a:SH[k][2],opts:[3,4,5,6],aid(){$('pic').querySelector('svg').insertAdjacentHTML('beforeend',SH[k][3].map(([x,y],i)=>`<g class="bdg"><circle cx="${x}" cy="${y}" r="4.500"/><text x="${x}" y="${y}" style="font-size:6px">${i+1}</text></g>`).join(''));return'סימנתי את הפינות. סופרים אותן'}}}
+syl(){const k=pickOf(keys.filter(k=>V[k][2]&&(S.r>1||V[k][2].length<3))),s=V[k][2];return{key:k,q:'כמה הברות יש במילה?',say:`${V[k][0]}. כמה הברות יש במילה ${V[k][0]}? אפשר למחוא כף על כל הברה`,pic:pc(k),a:s.length,opts:[1,2,3],show:s.join(' · '),aid(){$('pic').firstChild.insertAdjacentHTML('beforeend',`<div class="split">${s.map(x=>`<b>${x}</b>`).join('')}</div>`);return`מפרקים לאט: ${s.join(', ')}`}}},
+shp(){const ks=Object.keys(SH).slice(0,S.r===1?4:6);if(S.r===3&&Math.random()<.65){const k=pickOf(ks.slice(1)),t=SH[k][0];return{key:'n'+k,q:`כמה פינות יש ל${t}?`,pic:`<div class="pc">${shape(k,pickOf(COL))}</div>`,a:SH[k][2],opts:[3,4,5,6],aid(){$('pic').querySelector('svg').insertAdjacentHTML('beforeend',SH[k][3].map(([x,y],i)=>`<g class="bdg"><circle cx="${x}" cy="${y}" r="4.500"/><text x="${x}" y="${y}" style="font-size:6px">${i+1}</text></g>`).join(''));return'סימנתי את הפינות. סופרים אותן'}}}
   const o=some(ks,4),k=pickOf(o),c=some(COL,4);return{key:'w'+k,q:`איפה ה${SH[k][0]}?`,a:k,quad:true,cards:o.map((v,i)=>({v,h:shape(v,c[i]),t:SH[v][0]}))}},
-pat(){const s=some(Object.keys(SH).slice(0,4),3),c=some(COL,3),r=pickOf([[0,1],[0,0,1],[0,1,1],[0,1,2]]),n=r.length===2?5:pickOf([5,4,6]),f=i=>shape(s[i],c[i]);
+pat(){const s=some(Object.keys(SH).slice(0,4),3),c=some(COL,3),r=pickOf([,[[0,1]],[[0,1],[0,0,1],[0,1,1]],[[0,0,1],[0,1,1],[0,1,2]]][S.r]),n=r.length===2?5:pickOf([5,4,6]),f=i=>shape(s[i],c[i]);
   return{key:r.join('')+n+s[0],q:'מה בא אחר כך?',say:'מסתכלים על הסדרה משמאל לימין. מה בא אחר כך?',pic:`<div class="line">${Array.from({length:n},(_,i)=>f(r[i%r.length])).join('')}<b>?</b></div>`,a:r[n%r.length],cards:shuffle([0,1,2]).map(i=>({v:i,h:f(i),t:SH[s[i]][0]}))}},
 odd(){const g=pickOf(['animal','food','sky','ride']),x=pickOf(keys.filter(k=>V[k][3]&&V[k][3]!==g)),o=shuffle([...keys.filter(k=>V[k][3]===g),x]);
   const why={animal:'כל השאר בעלי חיים',food:'את כל השאר אוכלים',sky:'כל השאר בשמיים',ride:'בכל השאר נוסעים'}[g];
   return{key:g+x,q:'מה לא שייך?',say:`מה לא שייך? ${o.map(k=>V[k][0]).join(', ')}`,a:x,cards:o.map(card),quad:true,done:why,show:why}},
-dir(){if(Math.random()<.4){const d=pickOf(['l','r']),k=pickOf(['hil','aut']);
+dir(){if(S.r===1||Math.random()<.25){const d=pickOf(['l','r']),k=pickOf(['hil','aut']);
     const flip=(k==='hil')===(d==='r');return{key:d+k,q:k==='hil'?'לאן החילזון הולך?':'לאן האוטו נוסע?',say:(k==='hil'?'לאן החילזון הולך':'לאן האוטו נוסע')+', ימינה או שמאלה?',pic:`<div class="pc">${svg(k==='aut'?`<g transform="${flip?'translate(40 0) scale(-1 1)':''}">${CAR}</g>`:`<g transform="${flip?'translate(40 0) scale(-1 1)':''}">${V.hil[4]}</g>`)}</div>`,a:d,cards:[{v:'l',h:arrow('l')+'שמאלה'},{v:'r',h:arrow('r')+'ימינה'}]}}
   const [x,m,y]=some(keys,3),d=pickOf(['l','r']),q=`מה נמצא ${d==='r'?'מימין':'משמאל'} ל${V[m][0]}?`;
   return{key:d+m+x,q,pic:`<div class="line lg" style="flex-wrap:nowrap">${[x,m,y].map(k=>svg(V[k][4])).join('')}</div>`,a:d==='r'?y:x,cards:shuffle([x,y]).map(card)}}
@@ -536,13 +554,13 @@ const CAR='<path d="M2 14Q2 10 6 10H20L27 19H34Q38 19 38 24V30H2Z" fill="#2f7bff
 /* memory: match a number to its quantity */
 /* turning over unknown cards is part of memory, so only more slips than a careful search needs count as hard */
 let open=[],got=0,pairs=6,slips=0;
-function deal(){const ns=some(S.trk&&S.lv<20?[1,2,3,4,5,6]:[1,2,3,4,5,6,7,8,9,10],pairs=S.trk?(S.lv<20?3:4):6);open=[];got=0;slips=0;show('mem');
+function deal(){const ns=some([1,2,3,4,5,6,...S.r>1?[7,8,9,10]:[]],pairs=S.trk?[,3,4,6][S.r]:[,4,6,6][S.r]);open=[];got=0;slips=0;show('mem');
   $('mcs').innerHTML=shuffle(ns.flatMap((n,i)=>[[n,`<span>${n}</span>`],[n,group(n,i%4,0,n>9?20:n>4?26:34,n>9?4:n===4?2:3)]])).map(([n,h])=>`<button class="mc" data-n="${n}" aria-label="קלף סגור">${h}</button>`).join('');speak('מוצאים זוגות: מספר, וציור עם אותה כמות')}
 $('mhear').onclick=()=>speak('מוצאים זוגות: מספר, וציור עם אותה כמות',true);
 $('mem').onclick=e=>{const b=e.target.closest('.mc');if(!b||b.classList.contains('up')||open.length>1)return;
   b.classList.add('up');b.setAttribute('aria-label',b.dataset.n);open.push(b);if(open.length<2){tone([523]);return}
-  const [x,y]=open;if(x.dataset.n===y.dataset.n){x.classList.add('got');y.classList.add('got');open=[];got++;const last=got===pairs,p=S.trk?last?climbed():null:got/pairs;good(y,last?'מצאנו את כל הזוגות!':'זוג!',()=>p!=null&&place(p));if(last){speak('מצאנו את כל הזוגות!');timer=setTimeout(finish,2000)}else fbT=setTimeout(clearFb,1200)}
-  else{if(S.trk&&++slips>pairs*2)S.trk.miss++;fb(false,'לא זוג. ננסה שוב');tone([330,277],.16);react('huh');timer=setTimeout(()=>{for(const c of open){c.classList.remove('up');c.setAttribute('aria-label','קלף סגור')}open=[]},1300)}};
+  const [x,y]=open;if(x.dataset.n===y.dataset.n){x.classList.add('got');y.classList.add('got');open=[];got++;const last=got===pairs,p=S.trk?last?climbed():null:got/pairs;good(y,last?'מצאנו את כל הזוגות!':'זוג!',()=>p!=null&&place(p));if(last){mark(slips<=pairs*2);speak('מצאנו את כל הזוגות!');timer=setTimeout(finish,2000)}else fbT=setTimeout(clearFb,1200)}
+  else{if(++slips>pairs*2&&S.trk)S.trk.miss++;fb(false,'לא זוג. ננסה שוב');tone([330,277],.16);react('huh');timer=setTimeout(()=>{for(const c of open){c.classList.remove('up');c.setAttribute('aria-label','קלף סגור')}open=[]},1300)}};
 /* helpers that teach: count together, or place the numbers on a line */
 const badge=(s,n)=>{s.classList.add('cnt');s.insertAdjacentHTML('beforeend',`<g class="bdg"><circle cx="31" cy="31" r="10"/><text x="31" y="31">${n}</text></g>`)};
 const things=()=>[...$('pic').querySelectorAll('.grp svg:not(.off)')],uncount=()=>things().forEach(s=>{s.classList.remove('cnt');s.querySelector('.bdg')?.remove()});
@@ -551,13 +569,13 @@ const numLine=a=>{const lo=Math.max(0,a-3);$('pic').hidden=false;$('pic').innerH
 $('pic').onclick=e=>{const s=e.target.closest('.grp svg');if(!s||locked||s.matches('.off,.cnt'))return;const n=things().filter(x=>x.matches('.cnt')).length+1;badge(s,n);tone([380+n*35]);speak(W[n])};
 /* a row of numbers becomes number tiles, a sum stays a sum */
 const eq=(s,a)=>s.includes(',')?s.split(', ').map(v=>v==='?'?`<b class="${a==null?'gap':''}">${a??'?'}</b>`:`<b>${v}</b>`).join(''):a==null?s:s.replace('?',a);
-function ask(){clearFb();locked=false;misses=0;
+function ask(){if(!S.trk)setRung(2);S.err=false;clearFb();locked=false;misses=0;
   for(let i=0;i<30;i++){cur=make[S.act]();if(!recent.includes(cur.key))break}
   recent=[...recent,cur.key].slice(-5);
   $('q').textContent=cur.q;$('eq').innerHTML=eq(cur.eq||'');$('eq').hidden=!cur.eq;
-  const hide=S.act==='mat'&&lv()===20;
+  const hide=S.act==='mat'&&S.r===5&&!cur.open;
   $('pic').innerHTML=cur.pic||'';$('pic').hidden=!cur.pic||hide;$('pic').style.animation='none';void $('pic').offsetWidth;$('pic').style.animation='';$('hint').hidden=!hide;$('msg').textContent='';
-  const o=cur.cards||(cur.opts||options(cur.a,lv())).map(v=>({v,h:v})),A=$('ans');$('quiz').classList.toggle('quad',!!cur.quad);$('quiz').classList.toggle('bare',!cur.pic&&!cur.eq);A.className=cur.cards?'cards':o.length===2?'two':o.length===3?'three':'';A.style.setProperty('--n',cur.quad?2:o.length);
+  const o=cur.cards||(cur.opts||options(cur.a,cur.max||lv())).map(v=>({v,h:v})),A=$('ans');$('quiz').classList.toggle('quad',!!cur.quad);$('quiz').classList.toggle('bare',!cur.pic&&!cur.eq);A.className=cur.cards?'cards':o.length===2?'two':o.length===3?'three':'';A.style.setProperty('--n',cur.quad?2:o.length);
   A.innerHTML=o.map((c,i)=>`<button class="ans deal" style="--i:${i}" data-v="${c.v}"${c.t?` aria-label="${c.t}"`:''}>${c.h}</button>`).join('');
   A.style.visibility=cur.later?'hidden':'';if(cur.later){const id=round,c=cur;timer=setTimeout(()=>{if(id!==round||c!==cur)return;A.style.visibility='';c.later()},5000)}
   speak(cur.say||cur.q)}
@@ -743,9 +761,9 @@ $('sets').onclick=e=>{const b=e.target.closest('button');if(b)openSet(b.dataset.
 all('[data-m]').forEach(b=>b.onclick=()=>{S.act=null;S.menu=b.dataset.m;show('prep')});
 $('prep').onclick=e=>{const b=e.target.closest('.card');if(b){tone([523]);begin(b.dataset.a)}};
 $('go').onclick=()=>{tone([523]);track()};
-$('tlv').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.trk=+b.dataset.t;save.run=null;keep();all('#tlv button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('tlv').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.trk=+b.dataset.t;save.run=null;save.skill={};keep();all('#tlv button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 all('#start [data-a]').forEach(b=>b.onclick=()=>{tone([523]);begin(b.dataset.a)});
-$('lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.lvl=+b.dataset.l;keep();all('#lvl button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.l;save.auto=!v;if(v){save.trk||=trkLv();save.lvl=v}keep();all('#lvl button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('mgo').onclick=()=>{tone([523]);station()};$('home').onclick=$('back').onclick=goHome;$('more').onclick=()=>begin(S.act);
 $('say').onclick=()=>speak(word(S.ch),true);$('hear').onclick=()=>speak(cur.say||cur.q,true);
 $('vtest').onclick=async()=>{const o=$('vout');if(save.mute){save.mute=false;keep();mute()}warned=false;o.textContent='מקריא: שלום, מתחילים לשחק';
